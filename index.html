@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEXFLOW — Gestão Jurídica</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════════════ */
+:root {
+  --ink:    #0b1a2e;
+  --ink2:   #162d4a;
+  --ink3:   #1e3a5f;
+  --gold:   #c9a84c;
+  --gold2:  #e2c06a;
+  --fog:    #f4f6f9;
+  --white:  #ffffff;
+  --mist:   #e8ecf2;
+  --slate:  #64748b;
+  --slate2: #94a3b8;
+  --red:    #dc2626;
+  --amber:  #d97706;
+  --green:  #059669;
+  --blue:   #2563eb;
+  --border: #dde3ed;
+  --text:   #1e293b;
+  --text2:  #475569;
+  --sh1: 0 1px 3px rgba(11,26,46,.06), 0 4px 12px rgba(11,26,46,.05);
+  --sh2: 0 4px 20px rgba(11,26,46,.1), 0 1px 3px rgba(11,26,46,.06);
+  --sh3: 0 12px 40px rgba(11,26,46,.14);
+  --r:  10px;
+  --r2: 14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--fog);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── LAYOUT ── */
+.layout{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:220px;min-width:220px;background:var(--ink);
+  display:flex;flex-direction:column;position:fixed;
+  top:0;left:0;height:100vh;z-index:200;
+  transition:transform .3s;
+}
+.sb-brand{
+  padding:22px 18px 16px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.sb-logo{
+  font-family:'Playfair Display',serif;
+  color:var(--gold);font-size:1.35rem;letter-spacing:.01em;
+  display:flex;align-items:center;gap:8px;
+}
+.sb-logo-icon{
+  width:32px;height:32px;background:rgba(201,168,76,.15);
+  border:1.5px solid rgba(201,168,76,.35);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:.95rem;
+}
+.sb-tagline{color:rgba(255,255,255,.3);font-size:.68rem;margin-top:5px;letter-spacing:.05em}
+.sb-dots{display:flex;gap:5px;margin-top:10px}
+.sb-dot{width:7px;height:7px;border-radius:50%;animation:blink 2.5s infinite}
+.sb-dot:nth-child(1){background:#22c55e}
+.sb-dot:nth-child(2){background:var(--amber);animation-delay:.4s}
+.sb-dot:nth-child(3){background:var(--red);animation-delay:.8s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.sb-section{
+  font-size:.6rem;color:rgba(255,255,255,.25);
+  letter-spacing:.12em;text-transform:uppercase;
+  padding:14px 18px 5px;
+}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 18px;color:rgba(255,255,255,.55);
+  cursor:pointer;transition:all .18s;font-size:.82rem;font-weight:500;
+  border-left:3px solid transparent;user-select:none;
+  position:relative;
+}
+.sb-item:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.04)}
+.sb-item.active{color:var(--gold);background:rgba(201,168,76,.08);border-left-color:var(--gold)}
+.sb-item svg{width:16px;height:16px;flex-shrink:0;opacity:.8}
+.sb-item.active svg{opacity:1}
+.sb-badge{
+  margin-left:auto;background:var(--red);color:white;
+  font-size:.62rem;font-weight:700;padding:1px 6px;border-radius:10px;
+  min-width:18px;text-align:center;
+}
+
+.sb-footer{
+  padding:14px 18px;border-top:1px solid rgba(255,255,255,.07);
+  font-size:.68rem;color:rgba(255,255,255,.2);
+}
+.sb-footer strong{color:rgba(255,255,255,.4)}
+
+/* ── MAIN ── */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:var(--white);border-bottom:1px solid var(--border);
+  height:56px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;position:sticky;top:0;z-index:100;
+  box-shadow:0 1px 0 var(--border), 0 2px 8px rgba(11,26,46,.04);
+}
+.tb-left{display:flex;align-items:center;gap:12px}
+.tb-breadcrumb{font-size:.78rem;color:var(--slate2)}
+.tb-title{font-size:.95rem;font-weight:600;color:var(--ink)}
+.tb-sep{color:var(--border);font-size:1.1rem;margin:0 2px}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-pill{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:20px;font-size:.7rem;font-weight:600;
+}
+.tb-pill.online{background:#dcfce7;color:#15803d}
+.tb-pill.online::before{content:'';width:6px;height:6px;border-radius:50%;background:#22c55e;flex-shrink:0}
+
+/* ── PAGE ── */
+.page{display:none;padding:26px 28px}
+.page.active{display:block}
+.page-header{margin-bottom:22px}
+.page-header h1{
+  font-family:'Playfair Display',serif;
+  font-size:1.55rem;color:var(--ink);margin-bottom:3px;
+}
+.page-header p{font-size:.82rem;color:var(--slate)}
+
+/* ── GRID ── */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:20px}
+
+/* ── STAT CARDS ── */
+.kpi{
+  background:var(--white);border-radius:var(--r);
+  padding:18px 18px 16px;box-shadow:var(--sh1);border:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.kpi::before{
+  content:'';position:absolute;top:0;right:0;
+  width:4px;height:100%;
+}
+.kpi.navy::before{background:var(--ink3)}
+.kpi.gold::before{background:var(--gold)}
+.kpi.green::before{background:var(--green)}
+.kpi.red::before{background:var(--red)}
+.kpi.amber::before{background:var(--amber)}
+.kpi.blue::before{background:var(--blue)}
+
+.kpi-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--slate);margin-bottom:8px}
+.kpi-val{font-size:1.9rem;font-weight:700;color:var(--ink);line-height:1;font-family:'Playfair Display',serif}
+.kpi-sub{font-size:.72rem;color:var(--slate2);margin-top:5px}
+.kpi-icon{position:absolute;right:14px;top:14px;opacity:.07}
+.kpi-icon svg{width:38px;height:38px}
+.kpi-trend{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:.7rem;font-weight:600;margin-top:6px;
+  padding:2px 6px;border-radius:5px;
+}
+.kpi-trend.up{background:#dcfce7;color:#15803d}
+.kpi-trend.down{background:#fee2e2;color:#dc2626}
+.kpi-trend.warn{background:#fef9c3;color:#a16207}
+
+/* ── CARDS ── */
+.card{background:var(--white);border-radius:var(--r2);box-shadow:var(--sh1);border:1px solid var(--border);overflow:hidden}
+.card-head{
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--slate)}
+.card-body{padding:16px 18px}
+.card-actions{display:flex;gap:6px}
+
+/* ── ADV CARD ── */
+.adv-card{
+  background:var(--white);border-radius:var(--r2);
+  box-shadow:var(--sh2);border:1px solid var(--border);overflow:hidden;
+}
+.adv-top{
+  background:linear-gradient(145deg,var(--ink) 0%,var(--ink3) 100%);
+  padding:18px;position:relative;overflow:hidden;
+}
+.adv-top::after{
+  content:'';position:absolute;bottom:-20px;right:-20px;
+  width:90px;height:90px;border-radius:50%;
+  background:rgba(201,168,76,.06);border:20px solid rgba(201,168,76,.06);
+}
+.adv-initials{
+  width:46px;height:46px;border-radius:10px;
+  background:rgba(201,168,76,.15);border:1.5px solid rgba(201,168,76,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);
+  margin-bottom:10px;
+}
+.adv-name{font-size:.95rem;font-weight:700;color:white}
+.adv-sub{font-size:.7rem;color:rgba(255,255,255,.45);margin-top:2px}
+.adv-pts{
+  position:absolute;top:14px;right:14px;
+  background:var(--gold);color:var(--ink);
+  font-weight:700;font-size:.82rem;padding:4px 10px;border-radius:20px;
+}
+.adv-rank{
+  position:absolute;top:40px;right:14px;
+  font-size:.65rem;color:rgba(255,255,255,.35);font-weight:600;
+}
+.adv-body{padding:14px 16px}
+.adv-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.adv-stat{
+  background:var(--fog);border-radius:8px;padding:8px 10px;
+  text-align:center;
+}
+.adv-stat-v{font-size:1.15rem;font-weight:700;color:var(--ink);font-family:'Playfair Display',serif}
+.adv-stat-l{font-size:.6rem;color:var(--slate);text-transform:uppercase;letter-spacing:.04em;margin-top:1px}
+
+.bar-row{margin-bottom:8px}
+.bar-labels{display:flex;justify-content:space-between;font-size:.7rem;color:var(--slate);margin-bottom:3px}
+.bar-track{height:6px;background:var(--mist);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.bar-fill.prod{background:linear-gradient(90deg,var(--green),#34d399)}
+.bar-fill.pts{background:linear-gradient(90deg,var(--ink3),#3b82f6)}
+.bar-fill.meta{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+
+.comp-mini{display:flex;gap:5px;margin-top:10px}
+.comp-mini-item{flex:1;background:var(--fog);border-radius:6px;padding:6px;text-align:center}
+.comp-mini-val{font-size:.88rem;font-weight:700;color:var(--ink)}
+.comp-mini-lbl{font-size:.58rem;color:var(--slate);text-transform:uppercase;letter-spacing:.03em}
+.comp-mini-dot{width:7px;height:7px;border-radius:50%;margin:0 auto 3px}
+.dot-alta{background:var(--red)}
+.dot-media{background:var(--amber)}
+.dot-baixa{background:var(--green)}
+
+/* ── PROCESSOS TABLE ── */
+.tbl-wrap{background:var(--white);border-radius:var(--r2);box-shadow:var(--sh1);border:1px solid var(--border);overflow:hidden}
+.tbl-toolbar{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  background:var(--fog);
+}
+.search-box{
+  flex:1;min-width:220px;display:flex;align-items:center;
+  background:var(--white);border:1.5px solid var(--border);border-radius:8px;
+  padding:0 10px;gap:6px;transition:border-color .2s;
+}
+.search-box:focus-within{border-color:var(--ink3)}
+.search-box svg{width:14px;height:14px;color:var(--slate2);flex-shrink:0}
+.search-box input{
+  border:none;outline:none;font-family:inherit;font-size:.82rem;
+  padding:7px 0;background:transparent;flex:1;color:var(--text);
+}
+.fsel{
+  padding:7px 10px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:.78rem;outline:none;font-family:inherit;background:var(--white);
+  cursor:pointer;color:var(--text2);transition:border-color .2s;
+}
+.fsel:focus{border-color:var(--ink3)}
+
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--fog);border-bottom:2px solid var(--border)}
+th{
+  padding:9px 12px;text-align:left;font-size:.67rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--slate);
+  white-space:nowrap;cursor:pointer;user-select:none;
+}
+th:hover{color:var(--ink)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#f8fafc}
+td{padding:9px 12px;font-size:.8rem;color:var(--text);vertical-align:middle}
+td.mono{font-family:'IBM Plex Mono',monospace;font-size:.74rem;color:var(--slate)}
+
+/* ── BADGES ── */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:5px;font-size:.68rem;font-weight:600;
+  white-space:nowrap;
+}
+.badge-alta  {background:#fee2e2;color:#b91c1c}
+.badge-media {background:#fef9c3;color:#92400e}
+.badge-baixa {background:#dcfce7;color:#065f46}
+.badge-aguardando {background:#f1f5f9;color:#475569}
+.badge-andamento  {background:#dbeafe;color:#1e40af}
+.badge-pendente   {background:#fef3c7;color:#92400e}
+.badge-concluso   {background:#ede9fe;color:#5b21b6}
+.badge-concluido  {background:#d1fae5;color:#065f46}
+.badge-arquivado  {background:#f3f4f6;color:#374151}
+.badge-suspenso   {background:#fce7f3;color:#9d174d}
+.badge-urgente    {background:#fee2e2;color:#991b1b}
+.badge-alta-p     {background:#fef3c7;color:#92400e}
+.badge-normal-p   {background:#f1f5f9;color:#475569}
+
+.pts-ball{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;font-size:.72rem;font-weight:700;
+}
+.pts-1{background:#dcfce7;color:#065f46}
+.pts-2{background:#fef9c3;color:#92400e}
+.pts-3{background:#fee2e2;color:#b91c1c}
+
+/* ── PAGINATOR ── */
+.paginator{
+  padding:12px 16px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--fog);
+}
+.pag-info{font-size:.74rem;color:var(--slate)}
+.pag-btns{display:flex;gap:4px;align-items:center}
+.pag-btn{
+  min-width:30px;height:30px;border:1.5px solid var(--border);border-radius:6px;
+  background:var(--white);cursor:pointer;font-size:.75rem;font-family:inherit;
+  color:var(--text2);display:flex;align-items:center;justify-content:center;
+  transition:all .15s;padding:0 8px;
+}
+.pag-btn:hover:not(:disabled){background:var(--fog);border-color:var(--ink)}
+.pag-btn.active{background:var(--ink);border-color:var(--ink);color:white}
+.pag-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 14px;border-radius:8px;font-size:.78rem;font-weight:600;
+  cursor:pointer;border:none;font-family:inherit;transition:all .15s;
+}
+.btn svg{width:13px;height:13px}
+.btn-ink{background:var(--ink);color:white}
+.btn-ink:hover{background:var(--ink3)}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-gold:hover{background:var(--gold2)}
+.btn-green{background:var(--green);color:white}
+.btn-green:hover{background:#047857}
+.btn-red{background:var(--red);color:white}
+.btn-red:hover{background:#b91c1c}
+.btn-ghost{background:transparent;color:var(--text2);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
+.btn-sm{padding:5px 10px;font-size:.72rem}
+.btn-xs{padding:3px 8px;font-size:.68rem}
+.btn-icon{padding:6px;border-radius:7px}
+
+/* ── ALERTAS ── */
+.alerta{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 12px;border-radius:8px;margin-bottom:7px;
+  border-left:3px solid;cursor:pointer;transition:opacity .2s;
+}
+.alerta:hover{opacity:.8}
+.alerta.vencido{background:#fff1f2;border-color:var(--red)}
+.alerta.critico{background:#fffbeb;border-color:var(--amber)}
+.alerta.atencao{background:#f0fdf4;border-color:var(--green)}
+.alerta-num{font-size:.7rem;font-family:'IBM Plex Mono',monospace;font-weight:500}
+.alerta-msg{font-size:.78rem;color:var(--text);font-weight:500}
+.alerta-sub{font-size:.68rem;color:var(--slate)}
+.alerta-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.alerta.vencido .alerta-dot{background:var(--red)}
+.alerta.critico .alerta-dot{background:var(--amber)}
+.alerta.atencao .alerta-dot{background:var(--green)}
+
+/* ── AGENDA ── */
+.agenda-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sem-card{
+  background:var(--white);border-radius:var(--r);
+  border:1px solid var(--border);box-shadow:var(--sh1);overflow:hidden;
+}
+.sem-head{
+  background:var(--ink);color:white;
+  padding:8px 13px;display:flex;justify-content:space-between;align-items:center;
+  font-size:.73rem;font-weight:700;
+}
+.sem-head-total{
+  background:rgba(255,255,255,.12);border-radius:12px;
+  padding:1px 7px;font-size:.67rem;font-weight:600;
+}
+.sem-body{padding:10px 12px}
+.sem-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:5px 0;border-bottom:1px solid var(--border);font-size:.78rem;
+}
+.sem-row:last-child{border-bottom:none}
+.sem-row-name{color:var(--text2);font-weight:500}
+.sem-row-cnt{
+  background:var(--ink3);color:white;border-radius:12px;
+  padding:1px 8px;font-size:.68rem;font-weight:700;
+}
+.sem-comp{display:flex;gap:4px;margin-top:9px}
+.sem-comp-item{
+  flex:1;text-align:center;font-size:.62rem;
+  padding:4px 2px;border-radius:5px;
+}
+.sem-comp-item.a{background:#fee2e2;color:#b91c1c}
+.sem-comp-item.m{background:#fef9c3;color:#92400e}
+.sem-comp-item.b{background:#dcfce7;color:#065f46}
+.sem-comp-val{font-size:.78rem;font-weight:700;display:block}
+
+/* ── MODAL ── */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(11,26,46,.55);z-index:500;
+  align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.overlay.open{display:flex}
+.modal{
+  background:var(--white);border-radius:16px;
+  width:90%;box-shadow:var(--sh3);
+  animation:popIn .25s cubic-bezier(.34,1.56,.64,1);
+  max-height:90vh;display:flex;flex-direction:column;
+}
+.modal-sm{max-width:480px}
+.modal-md{max-width:600px}
+.modal-lg{max-width:760px}
+@keyframes popIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.modal-head{
+  padding:18px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.modal-title{font-size:.95rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+.modal-body{padding:20px 22px;overflow-y:auto;flex:1}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+.x-btn{
+  width:28px;height:28px;border-radius:7px;border:none;
+  background:var(--fog);color:var(--slate);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+  transition:background .15s;
+}
+.x-btn:hover{background:var(--mist)}
+
+/* ── FORM ── */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:.74rem;font-weight:600;color:var(--text2);margin-bottom:4px}
+.fi,.fta,.fse{
+  width:100%;padding:8px 11px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:.82rem;outline:none;font-family:inherit;color:var(--text);
+  transition:border-color .2s;background:var(--white);
+}
+.fi:focus,.fta:focus,.fse:focus{border-color:var(--ink3);box-shadow:0 0 0 3px rgba(30,58,95,.06)}
+.fta{resize:vertical;min-height:70px;line-height:1.5}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* ── TOAST ── */
+.toast-zone{position:fixed;bottom:18px;right:18px;z-index:900;display:flex;flex-direction:column;gap:7px;min-width:260px}
+.toast{
+  background:var(--ink);color:white;padding:11px 15px;
+  border-radius:10px;font-size:.8rem;box-shadow:var(--sh3);
+  display:flex;align-items:center;gap:9px;
+  animation:slideIn .3s ease;
+}
+.toast.ok{background:#064e3b;border-left:4px solid #22c55e}
+.toast.err{background:#7f1d1d;border-left:4px solid var(--red)}
+.toast.warn{background:#78350f;border-left:4px solid var(--amber)}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}}
+.toast-icon{font-size:1rem;flex-shrink:0}
+
+/* ── MINI CHART (CSS apenas) ── */
+.bar-chart{display:flex;align-items:flex-end;gap:4px;height:60px;padding:4px 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.bar-fill-c{width:100%;border-radius:3px 3px 0 0;transition:height .8s ease;min-height:2px}
+.bar-fill-c.c1{background:linear-gradient(180deg,var(--blue),#60a5fa)}
+.bar-fill-c.c2{background:linear-gradient(180deg,var(--gold),var(--gold2))}
+.bar-lbl{font-size:.58rem;color:var(--slate2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-align:center}
+
+/* ── PONTUAÇÃO RANKING ── */
+.rank-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.rank-item:last-child{border-bottom:none}
+.rank-num{
+  width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:700;flex-shrink:0;
+}
+.rank-1{background:var(--gold);color:var(--ink)}
+.rank-2{background:var(--mist);color:var(--ink)}
+.rank-3{background:#fef3c7;color:var(--amber)}
+.rank-info{flex:1;min-width:0}
+.rank-name{font-size:.82rem;font-weight:600;color:var(--ink)}
+.rank-sub{font-size:.7rem;color:var(--slate)}
+.rank-pts{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600;color:var(--ink);text-align:right}
+.rank-bar-wrap{width:100px;flex-shrink:0}
+.rank-bar{height:6px;background:var(--mist);border-radius:3px;overflow:hidden}
+.rank-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ink3),#3b82f6);transition:width 1s ease}
+
+/* ── PROCESSO DETAIL ── */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-item{background:var(--fog);border-radius:8px;padding:10px 12px}
+.detail-label{font-size:.65rem;color:var(--slate);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;font-weight:600}
+.detail-val{font-size:.82rem;color:var(--text);font-weight:500}
+
+/* ── MISC ── */
+.divider{height:1px;background:var(--border);margin:14px 0}
+.empty{text-align:center;padding:40px;color:var(--slate);font-size:.85rem}
+.empty svg{width:40px;height:40px;margin:0 auto 10px;display:block;opacity:.25}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:20px;font-size:.67rem;font-weight:600;
+  background:var(--mist);color:var(--slate);margin:1px;
+}
+.chip.urgente{background:#fee2e2;color:#b91c1c}
+.chip.recurso{background:#ede9fe;color:#5b21b6}
+.chip.liminar{background:#dbeafe;color:#1e40af}
+.chip.audiência{background:#fef9c3;color:#92400e}
+.chip.perícia{background:#dcfce7;color:#065f46}
+
+.tab-bar{display:flex;gap:2px;background:var(--fog);padding:4px;border-radius:10px;margin-bottom:18px}
+.tab{
+  flex:1;text-align:center;padding:6px 10px;border-radius:7px;
+  font-size:.76rem;font-weight:600;cursor:pointer;color:var(--slate);transition:all .18s;
+}
+.tab.active{background:var(--white);color:var(--ink);box-shadow:var(--sh1)}
+
+/* ── RESPONSIVO ── */
+@media(max-width:900px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:1fr 1fr}
+  .g21{grid-template-columns:1fr}
+  .agenda-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <span class="sb-logo-icon">⚖️</span>
+      LEXFLOW
+    </div>
+    <div class="sb-tagline">Gestão Jurídica Profissional</div>
+    <div class="sb-dots">
+      <span class="sb-dot"></span>
+      <span class="sb-dot"></span>
+      <span class="sb-dot"></span>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section">Painel</div>
+    <div class="sb-item active" onclick="ir('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>Dashboard
+    </div>
+    <div class="sb-item" onclick="ir('alertas')" id="nav-alertas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>Alertas
+      <span class="sb-badge" id="alertaBadge" style="display:none">0</span>
+    </div>
+
+    <div class="sb-section">Operação</div>
+    <div class="sb-item" onclick="ir('processos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>Processos
+    </div>
+    <div class="sb-item" onclick="ir('advogados')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>Advogados
+    </div>
+    <div class="sb-item" onclick="ir('agenda')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>Agenda Semanal
+    </div>
+    <div class="sb-item" onclick="ir('pontuacao')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>Pontuação
+    </div>
+
+    <div class="sb-section">Relatórios</div>
+    <div class="sb-item" onclick="abrirImpressao()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 9 6 2 18 2 18 9"/>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8"/>
+      </svg>Imprimir / Scanner
+    </div>
+    <div class="sb-item" onclick="ir('historico')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>Histórico
+    </div>
+
+    <div class="sb-section">Sistema</div>
+    <div class="sb-item" onclick="abrirRedistribuir()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+        <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+      </svg>Redistribuir
+    </div>
+    <div class="sb-item" onclick="confirmarReset()" style="color:rgba(255,100,100,.5)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+      </svg>Resetar Dados
+    </div>
+  </nav>
+
+  <div class="sb-footer">
+    <strong>LEXFLOW v2.0</strong><br>
+    3 Advogados · 1.000 Processos
+  </div>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-left">
+      <span class="tb-breadcrumb">LEXFLOW</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-title" id="tbTitle">Dashboard</span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-pill online">Sistema Online</span>
+      <button class="btn btn-gold btn-sm" onclick="abrirImpressao()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir
+      </button>
+      <button class="btn btn-ink btn-sm" onclick="abrirNovoProcesso()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo Processo
+      </button>
+    </div>
+  </div>
+
+  <!-- ═════ PAGE: DASHBOARD ═════ -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Visão geral do escritório · <span id="dash-data"></span></p>
+    </div>
+
+    <div class="g4" id="kpiGrid">
+      <div class="kpi navy" style="height:90px;background:linear-gradient(90deg,#eef2f7,#f4f6f9);animation:skeleton 1.5s infinite"></div>
+      <div class="kpi" style="height:90px;background:linear-gradient(90deg,#eef2f7,#f4f6f9);animation:skeleton 1.5s infinite"></div>
+      <div class="kpi" style="height:90px;background:linear-gradient(90deg,#eef2f7,#f4f6f9);animation:skeleton 1.5s infinite"></div>
+      <div class="kpi" style="height:90px;background:linear-gradient(90deg,#eef2f7,#f4f6f9);animation:skeleton 1.5s infinite"></div>
+    </div>
+
+    <div class="g3" id="advGrid"></div>
+
+    <div class="g21">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Distribuição por Status</span>
+        </div>
+        <div class="card-body" id="statusChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Alertas Recentes</span>
+          <button class="btn btn-ghost btn-xs" onclick="ir('alertas')">Ver todos</button>
+        </div>
+        <div class="card-body" id="alertasPreview" style="max-height:220px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════ PAGE: PROCESSOS ═════ -->
+  <div class="page" id="page-processos">
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <h1>Processos</h1>
+        <p>1.000 processos · Filtros, busca e edição completa</p>
+      </div>
+      <button class="btn btn-ink" onclick="abrirNovoProcesso()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo Processo
+      </button>
+    </div>
+
+    <div class="tbl-wrap">
+      <div class="tbl-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="srchInput" placeholder="Buscar por nº, tipo, parte…" oninput="debSearch()">
+        </div>
+        <select class="fsel" id="fComp" onchange="loadProcs()"><option value="">Complexidade</option><option>alta</option><option>media</option><option>baixa</option></select>
+        <select class="fsel" id="fAdv" onchange="loadProcs()"><option value="">Advogado</option></select>
+        <select class="fsel" id="fStatus" onchange="loadProcs()">
+          <option value="">Status</option>
+          <option>Aguardando</option><option>Em Andamento</option>
+          <option>Diligência Pendente</option><option>Concluso</option>
+          <option>Suspenso</option><option>Concluído</option><option>Arquivado</option>
+        </select>
+        <select class="fsel" id="fSemana" onchange="loadProcs()"><option value="">Semana</option><option>1ª Semana</option><option>2ª Semana</option><option>3ª Semana</option><option>4ª Semana</option></select>
+        <select class="fsel" id="fPrior" onchange="loadProcs()"><option value="">Prioridade</option><option>Normal</option><option>Alta</option><option>Urgente</option></select>
+        <button class="btn btn-ghost btn-sm" onclick="filtroVencidos()">⚠️ Vencidos</button>
+        <button class="btn btn-ghost btn-sm" onclick="limparFiltros()">✕ Limpar</button>
+      </div>
+
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th onclick="sortBy('numero')">Nº Processo ↕</th>
+              <th>Tipo</th>
+              <th>Partes</th>
+              <th onclick="sortBy('complexidade')">Complexidade ↕</th>
+              <th>Advogado</th>
+              <th>Semana</th>
+              <th onclick="sortBy('status')">Status ↕</th>
+              <th>Prior.</th>
+              <th onclick="sortBy('data_prazo')">Prazo ↕</th>
+              <th>Pts</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="procsTbody">
+            <tr><td colspan="12" class="empty">Carregando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="paginator">
+        <span class="pag-info" id="pagInfo">—</span>
+        <div class="pag-btns" id="pagBtns"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════ PAGE: ADVOGADOS ═════ -->
+  <div class="page" id="page-advogados">
+    <div class="page-header">
+      <h1>Advogados</h1>
+      <p>Desempenho, produtividade e distribuição de carga</p>
+    </div>
+    <div class="g3" id="advDetalheGrid"></div>
+  </div>
+
+  <!-- ═════ PAGE: AGENDA ═════ -->
+  <div class="page" id="page-agenda">
+    <div class="page-header">
+      <h1>Agenda Semanal</h1>
+      <p>Rotatividade programada por nível de complexidade</p>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-head"><span class="card-title">Regra de Rotatividade</span></div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <div style="padding:12px;background:#fff1f2;border-radius:8px;border-left:3px solid var(--red)">
+            <div style="font-weight:700;font-size:.82rem;color:var(--red);margin-bottom:4px">🔴 Alta Complexidade</div>
+            <div style="font-size:.75rem;color:#7f1d1d">350 processos · 3 pontos · 4 idas/semana</div>
+            <div style="font-size:.7rem;color:var(--red);margin-top:4px">Presente nas 4 semanas</div>
+          </div>
+          <div style="padding:12px;background:#fffbeb;border-radius:8px;border-left:3px solid var(--amber)">
+            <div style="font-weight:700;font-size:.82rem;color:var(--amber);margin-bottom:4px">🟡 Média Complexidade</div>
+            <div style="font-size:.75rem;color:#78350f">150 processos · 2 pontos · 3 idas/semana</div>
+            <div style="font-size:.7rem;color:var(--amber);margin-top:4px">Presente nas 3 primeiras semanas</div>
+          </div>
+          <div style="padding:12px;background:#f0fdf4;border-radius:8px;border-left:3px solid var(--green)">
+            <div style="font-weight:700;font-size:.82rem;color:var(--green);margin-bottom:4px">🟢 Baixa Complexidade</div>
+            <div style="font-size:.75rem;color:#14532d">500 processos · 1 ponto · 1 ida/semana</div>
+            <div style="font-size:.7rem;color:var(--green);margin-top:4px">Apenas 1ª semana</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agenda-grid" id="agendaGrid"></div>
+  </div>
+
+  <!-- ═════ PAGE: PONTUAÇÃO ═════ -->
+  <div class="page" id="page-pontuacao">
+    <div class="page-header">
+      <h1>Pontuação & Ranking</h1>
+      <p>Desempenho por pontuação acumulada · Alta=3pts · Média=2pts · Baixa=1pt</p>
+    </div>
+    <div class="g21">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Ranking Geral</span></div>
+        <div class="card-body" id="rankingCard"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Total do Sistema</span></div>
+        <div class="card-body" id="totaisCard"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Distribuição de Carga por Semana</span></div>
+      <div class="card-body" id="cargaSemana"></div>
+    </div>
+  </div>
+
+  <!-- ═════ PAGE: ALERTAS ═════ -->
+  <div class="page" id="page-alertas">
+    <div class="page-header">
+      <h1>Alertas de Prazo</h1>
+      <p>Processos com prazo vencido ou próximo do vencimento</p>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Todos os Alertas</span>
+        <button class="btn btn-ghost btn-sm" onclick="marcarTodosLidos()">Marcar todos como lidos</button>
+      </div>
+      <div class="card-body" id="alertasLista"></div>
+    </div>
+  </div>
+
+  <!-- ═════ PAGE: HISTÓRICO ═════ -->
+  <div class="page" id="page-historico">
+    <div class="page-header">
+      <h1>Histórico de Ações</h1>
+      <p>Últimas 50 operações registradas no sistema</p>
+    </div>
+    <div class="tbl-wrap">
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>#</th><th>Ação</th><th>Detalhe</th><th>Data/Hora</th></tr></thead>
+          <tbody id="histTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ═══════════ MODAIS ═══════════ -->
+
+<!-- MODAL: IMPRESSÃO -->
+<div class="overlay" id="mImpressao">
+  <div class="modal modal-md">
+    <div class="modal-head">
+      <span class="modal-title">🖨️ Imprimir / Scanner</span>
+      <button class="x-btn" onclick="fechar('mImpressao')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Advogado</label>
+          <select class="fse" id="pAdv"><option value="">Todos os advogados</option></select>
+        </div>
+        <div class="fg">
+          <label class="fl">Complexidade</label>
+          <select class="fse" id="pComp"><option value="">Todas</option><option>alta</option><option>media</option><option>baixa</option></select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Semana</label>
+          <select class="fse" id="pSemana"><option value="">Todas</option><option>1ª Semana</option><option>2ª Semana</option><option>3ª Semana</option><option>4ª Semana</option></select>
+        </div>
+        <div class="fg">
+          <label class="fl">Status</label>
+          <select class="fse" id="pStatus"><option value="">Todos</option><option>Aguardando</option><option>Em Andamento</option><option>Diligência Pendente</option><option>Concluído</option></select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:.78rem;color:var(--slate);margin-bottom:10px;font-weight:600">Tipo de saída:</p>
+      <label style="display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;margin-bottom:8px;transition:border-color .2s" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--border)'">
+        <input type="radio" name="pTipo" value="impressao" checked style="accent-color:var(--ink)">
+        <span style="font-size:1.3rem">🖨️</span>
+        <div>
+          <div style="font-weight:600;font-size:.84rem;color:var(--ink)">Lista para Impressão</div>
+          <div style="font-size:.72rem;color:var(--slate)">PDF colorido · Identificação visual por complexidade · Checkbox de controle</div>
+        </div>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;margin-bottom:8px;transition:border-color .2s" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--border)'">
+        <input type="radio" name="pTipo" value="scanner" style="accent-color:var(--ink)">
+        <span style="font-size:1.3rem">📷</span>
+        <div>
+          <div style="font-weight:600;font-size:.84rem;color:var(--ink)">Otimizado para Scanner / OCR</div>
+          <div style="font-size:.72rem;color:var(--slate)">Alto contraste · Preto puro · Fonte 8pt · Linha de assinatura · Ideal para digitalização</div>
+        </div>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;transition:border-color .2s" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--border)'">
+        <input type="radio" name="pTipo" value="advogado" style="accent-color:var(--ink)">
+        <span style="font-size:1.3rem">👤</span>
+        <div>
+          <div style="font-weight:600;font-size:.84rem;color:var(--ink)">Relatório Individual por Advogado</div>
+          <div style="font-size:.72rem;color:var(--slate)">Ficha completa com estatísticas · Exige selecionar um advogado acima</div>
+        </div>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="fechar('mImpressao')">Cancelar</button>
+      <button class="btn btn-ink" onclick="gerarPDF()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Gerar PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOVO/EDITAR PROCESSO -->
+<div class="overlay" id="mProcesso">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <span class="modal-title" id="mProcTitulo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Novo Processo
+      </span>
+      <button class="x-btn" onclick="fechar('mProcesso')">×</button>
+    </div>
+    <div class="modal-body" id="mProcBody"></div>
+    <div class="modal-foot" id="mProcFoot"></div>
+  </div>
+</div>
+
+<!-- MODAL: DETALHE PROCESSO -->
+<div class="overlay" id="mDetalhe">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <span class="modal-title" id="mDetTitulo">Processo</span>
+      <button class="x-btn" onclick="fechar('mDetalhe')">×</button>
+    </div>
+    <div class="modal-body" id="mDetBody"></div>
+    <div class="modal-foot" id="mDetFoot"></div>
+  </div>
+</div>
+
+<!-- MODAL: REDISTRIBUIR -->
+<div class="overlay" id="mRedist">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <span class="modal-title">⚡ Redistribuir Processos</span>
+      <button class="x-btn" onclick="fechar('mRedist')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.82rem;color:var(--text2);margin-bottom:16px">Escolha o modo de redistribuição para os <strong>1.000 processos</strong> entre os 3 advogados:</p>
+      <label style="display:flex;align-items:flex-start;gap:10px;padding:12px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;margin-bottom:8px">
+        <input type="radio" name="rModo" value="balanceado" checked style="accent-color:var(--ink);margin-top:2px">
+        <div>
+          <div style="font-weight:600;font-size:.84rem;color:var(--ink)">Balanceado por Pontuação</div>
+          <div style="font-size:.72rem;color:var(--slate);margin-top:2px">Distribui priorizando equilíbrio de pontos · Processos de alta complexidade primeiro · Recomendado</div>
+        </div>
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:10px;padding:12px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer">
+        <input type="radio" name="rModo" value="roundrobin" style="accent-color:var(--ink);margin-top:2px">
+        <div>
+          <div style="font-weight:600;font-size:.84rem;color:var(--ink)">Round-Robin (Igualitário)</div>
+          <div style="font-size:.72rem;color:var(--slate);margin-top:2px">Distribui sequencialmente em igual quantidade · Ignora complexidade</div>
+        </div>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="fechar('mRedist')">Cancelar</button>
+      <button class="btn btn-gold" onclick="executarRedist()">⚡ Redistribuir Agora</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-zone" id="toastZone"></div>
+
+<style>
+@keyframes skeleton{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+
+<script>
+// ══════════════════════════════════════════════
+//  ESTADO GLOBAL
+// ══════════════════════════════════════════════
+let G = {
+  dash: null,
+  procs: [],
+  advs: {},
+  page: 1,
+  sort: 'id',
+  vencidosFiltro: false,
+  editId: null
+};
+
+const TITULOS = {
+  dashboard:'Dashboard', processos:'Processos', advogados:'Advogados',
+  agenda:'Agenda Semanal', pontuacao:'Pontuação & Ranking',
+  alertas:'Alertas de Prazo', historico:'Histórico'
+};
+
+// ── NAVEGAÇÃO ──
+function ir(pg) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + pg).classList.add('active');
+  const navEl = document.querySelector(`.sb-item[onclick="ir('${pg}')"]`);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('tbTitle').textContent = TITULOS[pg] || pg;
+  if (pg === 'processos') { G.page = 1; loadProcs(); }
+  if (pg === 'advogados') renderAdvDetalhes();
+  if (pg === 'agenda') renderAgenda();
+  if (pg === 'pontuacao') renderPontuacao();
+  if (pg === 'alertas') loadAlertas();
+  if (pg === 'historico') loadHistorico();
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+async function loadDash() {
+  const r = await fetch('/api/dashboard');
+  G.dash = await r.json();
+  document.getElementById('dash-data').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  renderKPIs();
+  renderAdvCards();
+  renderStatusChart();
+  renderAlertasPreview();
+  populateAdvSelects();
+
+  // Atualiza badge alertas
+  const ac = G.dash.alertas_count;
+  const badge = document.getElementById('alertaBadge');
+  badge.textContent = ac;
+  badge.style.display = ac > 0 ? 'inline' : 'none';
+}
+
+function renderKPIs() {
+  const r = G.dash.resumo;
+  const concPct = ((r.concluidos / r.total_processos)*100).toFixed(1);
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi navy">
+      <div class="kpi-label">Total de Processos</div>
+      <div class="kpi-val">${r.total_processos.toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub">Capacidade diária: ${r.cap_diaria_total} diligências</div>
+      <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+    </div>
+    <div class="kpi gold">
+      <div class="kpi-label">Pontuação Total</div>
+      <div class="kpi-val">${r.pontos_total.toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub">Alta×3 · Média×2 · Baixa×1</div>
+      <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+    </div>
+    <div class="kpi red">
+      <div class="kpi-label">Prazos Vencidos</div>
+      <div class="kpi-val">${r.vencidos}</div>
+      <div class="kpi-sub">${r.urgentes} processos urgentes</div>
+      <span class="kpi-trend warn">⚠ Requer atenção</span>
+      <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-label">Taxa de Conclusão</div>
+      <div class="kpi-val">${concPct}%</div>
+      <div class="kpi-sub">${r.concluidos} processos concluídos</div>
+      <span class="kpi-trend up">↑ Meta em andamento</span>
+    </div>
+  `;
+}
+
+function renderAdvCards() {
+  const advs = G.dash.advogados;
+  const maxPts = Math.max(...advs.map(a => a.pontuacao));
+  document.getElementById('advGrid').innerHTML = advs.map((a, i) => {
+    const ini = a.nome.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('');
+    const pPts = maxPts > 0 ? (a.pontuacao/maxPts*100).toFixed(0) : 0;
+    const alta = a.por_complexidade.alta||0;
+    const media = a.por_complexidade.media||0;
+    const baixa = a.por_complexidade.baixa||0;
+    const tot = alta+media+baixa||1;
+    return `
+    <div class="adv-card">
+      <div class="adv-top">
+        <div class="adv-initials">${ini}</div>
+        <div class="adv-name">${a.nome}</div>
+        <div class="adv-sub">${a.oab} · ${a.especialidade}</div>
+        <div class="adv-pts">${a.pontuacao} pts</div>
+        <div class="adv-rank">#${i+1} ranking</div>
+      </div>
+      <div class="adv-body">
+        <div class="adv-grid">
+          <div class="adv-stat"><div class="adv-stat-v">${a.total_processos}</div><div class="adv-stat-l">Processos</div></div>
+          <div class="adv-stat"><div class="adv-stat-v" style="color:var(--green)">${a.concluidos}</div><div class="adv-stat-l">Concluídos</div></div>
+          <div class="adv-stat"><div class="adv-stat-v" style="color:var(--amber)">${a.vencidos||0}</div><div class="adv-stat-l">Vencidos</div></div>
+        </div>
+        <div class="adv-grid" style="margin-top:0">
+          <div class="adv-stat"><div class="adv-stat-v">${a.diligencias_semana}</div><div class="adv-stat-l">Dilig/sem</div></div>
+          <div class="adv-stat"><div class="adv-stat-v" style="color:var(--red)">${a.urgentes||0}</div><div class="adv-stat-l">Urgentes</div></div>
+          <div class="adv-stat"><div class="adv-stat-v">${a.produtividade_pct}%</div><div class="adv-stat-l">Produt.</div></div>
+        </div>
+        <div style="margin-top:10px">
+          <div class="bar-row">
+            <div class="bar-labels"><span>Produtividade</span><span>${a.produtividade_pct}%</span></div>
+            <div class="bar-track"><div class="bar-fill prod" style="width:${a.produtividade_pct}%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-labels"><span>Pontuação relativa</span><span>${pPts}%</span></div>
+            <div class="bar-track"><div class="bar-fill pts" style="width:${pPts}%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-labels"><span>Meta mensal (${a.meta_mensal||400} pts)</span><span>${Math.min(100,a.meta_pct||0)}%</span></div>
+            <div class="bar-track"><div class="bar-fill meta" style="width:${Math.min(100,a.meta_pct||0)}%"></div></div>
+          </div>
+        </div>
+        <div class="comp-mini">
+          <div class="comp-mini-item">
+            <div class="comp-mini-dot dot-alta"></div>
+            <div class="comp-mini-val">${alta}</div>
+            <div class="comp-mini-lbl">Alta</div>
+          </div>
+          <div class="comp-mini-item">
+            <div class="comp-mini-dot dot-media"></div>
+            <div class="comp-mini-val">${media}</div>
+            <div class="comp-mini-lbl">Média</div>
+          </div>
+          <div class="comp-mini-item">
+            <div class="comp-mini-dot dot-baixa"></div>
+            <div class="comp-mini-val">${baixa}</div>
+            <div class="comp-mini-lbl">Baixa</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-xs" onclick="filtrarPorAdv(${a.id})">📋 Processos</button>
+          <button class="btn btn-ghost btn-xs" onclick="pdfAdvogado(${a.id})">📄 Relatório PDF</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderStatusChart() {
+  if (!G.dash) return;
+  const st = G.dash.resumo.por_status;
+  const total = Object.values(st).reduce((a,b)=>a+b,0);
+  const cores = {
+    'Aguardando':'#94a3b8','Em Andamento':'#3b82f6',
+    'Diligência Pendente':'#f59e0b','Concluso':'#8b5cf6',
+    'Concluído':'#10b981','Arquivado':'#6b7280','Suspenso':'#ec4899'
+  };
+  let html = '<div style="display:flex;flex-direction:column;gap:6px">';
+  for (const [k,v] of Object.entries(st).sort((a,b)=>b[1]-a[1])) {
+    const pct = ((v/total)*100).toFixed(1);
+    const cor = cores[k]||'#94a3b8';
+    html += `
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:10px;height:10px;border-radius:50%;background:${cor};flex-shrink:0"></div>
+        <div style="flex:1;font-size:.78rem;color:var(--text2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${k}</div>
+        <div style="font-size:.72rem;color:var(--slate);flex-shrink:0;width:28px;text-align:right">${pct}%</div>
+        <div style="width:100px;flex-shrink:0">
+          <div class="bar-track" style="height:5px"><div style="height:100%;border-radius:3px;width:${pct}%;background:${cor}"></div></div>
+        </div>
+        <div style="font-size:.72rem;font-weight:600;color:var(--ink);width:34px;text-align:right;flex-shrink:0">${v}</div>
+      </div>`;
+  }
+  document.getElementById('statusChart').innerHTML = html + '</div>';
+}
+
+function renderAlertasPreview() {
+  if (!G.dash) return;
+  fetch('/api/alertas').then(r=>r.json()).then(data => {
+    const nao_lidos = data.filter(a=>!a.lido).slice(0,5);
+    if (!nao_lidos.length) {
+      document.getElementById('alertasPreview').innerHTML = '<div class="empty">✅ Sem alertas pendentes</div>';
+      return;
+    }
+    document.getElementById('alertasPreview').innerHTML = nao_lidos.map(a => `
+      <div class="alerta ${a.tipo}" onclick="marcarLido(${a.id},this)">
+        <div class="alerta-dot"></div>
+        <div>
+          <div class="alerta-num">${a.numero}</div>
+          <div class="alerta-msg">${a.msg}</div>
+        </div>
+      </div>`).join('');
+  });
+}
+
+function populateAdvSelects() {
+  if (!G.dash) return;
+  G.dash.advogados.forEach(a => { G.advs[a.id] = a; });
+  ['fAdv','pAdv'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el.options.length > 1) return;
+    G.dash.advogados.forEach(a => {
+      el.add(new Option(a.nome, a.id));
+    });
+  });
+}
+
+// ══════════════════════════════════════════════
+//  PROCESSOS
+// ══════════════════════════════════════════════
+let srchTimer;
+function debSearch() { clearTimeout(srchTimer); srchTimer = setTimeout(()=>{ G.page=1; loadProcs(); }, 280); }
+
+function sortBy(col) {
+  G.sort = G.sort === col ? '-'+col : col;
+  loadProcs();
+}
+
+async function loadProcs() {
+  const p = new URLSearchParams({
+    busca: document.getElementById('srchInput')?.value||'',
+    complexidade: document.getElementById('fComp')?.value||'',
+    advogado_id: document.getElementById('fAdv')?.value||'',
+    status: document.getElementById('fStatus')?.value||'',
+    semana: document.getElementById('fSemana')?.value||'',
+    prioridade: document.getElementById('fPrior')?.value||'',
+    vencidos: G.vencidosFiltro?'1':'',
+    ordenar: G.sort,
+    pagina: G.page,
+    por_pagina: 25
+  });
+  const r = await fetch('/api/processos?' + p);
+  const data = await r.json();
+  G.procs = data.processos;
+  renderTbody(data);
+  renderPaginator(data);
+}
+
+function nomeAdv(id) {
+  return (G.advs[id]?.nome||'Adv '+id).replace('Dr. ','').replace('Dra. ','');
+}
+
+function badgeComp(c) {
+  return `<span class="badge badge-${c}">${c.charAt(0).toUpperCase()+c.slice(1)}</span>`;
+}
+function badgeStatus(s) {
+  const m = {'Aguardando':'aguardando','Em Andamento':'andamento','Diligência Pendente':'pendente',
+    'Concluso':'concluso','Concluído':'concluido','Arquivado':'arquivado','Suspenso':'suspenso'};
+  return `<span class="badge badge-${m[s]||'aguardando'}">${s}</span>`;
+}
+function badgePrior(p) {
+  if (p==='Urgente') return `<span class="badge badge-urgente">🔴 Urgente</span>`;
+  if (p==='Alta')    return `<span class="badge badge-alta-p">🟡 Alta</span>`;
+  return `<span class="badge badge-normal-p">Normal</span>`;
+}
+
+function prazoStyle(dp) {
+  if (!dp) return '';
+  const d = new Date(dp); const hoje = new Date();
+  const diff = Math.ceil((d-hoje)/(1000*60*60*24));
+  if (diff < 0) return 'color:var(--red);font-weight:700';
+  if (diff <= 7) return 'color:var(--amber);font-weight:600';
+  return '';
+}
+
+function renderTbody(data) {
+  const tb = document.getElementById('procsTbody');
+  if (!data.processos.length) {
+    tb.innerHTML = `<tr><td colspan="12" class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.172 16.172a4 4 0 0 1 5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>Nenhum processo encontrado</td></tr>`;
+    return;
+  }
+  tb.innerHTML = data.processos.map((p,i) => {
+    const pr = p.data_prazo ? p.data_prazo.split('-').reverse().join('/') : '—';
+    const tags = (p.tags||[]).map(t=>`<span class="chip ${t}">${t}</span>`).join('');
+    return `<tr onclick="verProcesso(${p.id})">
+      <td style="color:var(--slate2);font-size:.72rem">${(G.page-1)*25+i+1}</td>
+      <td class="mono">${p.numero}</td>
+      <td><div style="font-size:.79rem">${p.tipo}</div>${tags}</td>
+      <td style="font-size:.74rem;color:var(--slate)"><div>${p.parte_autora||'—'}</div><div style="color:var(--slate2)">vs. ${p.parte_reu||'—'}</div></td>
+      <td>${badgeComp(p.complexidade)}</td>
+      <td style="font-size:.78rem">${nomeAdv(p.advogado_id)}</td>
+      <td style="font-size:.74rem;color:var(--slate)">${p.semana_programada}</td>
+      <td>${badgeStatus(p.status)}</td>
+      <td>${badgePrior(p.prioridade||'Normal')}</td>
+      <td style="font-size:.76rem;${prazoStyle(p.data_prazo)}">${pr}</td>
+      <td><span class="pts-ball pts-${p.pontos}">${p.pontos}</span></td>
+      <td onclick="event.stopPropagation()">
+        <div style="display:flex;gap:3px">
+          <button class="btn btn-ghost btn-icon btn-xs" title="Editar" onclick="editarProcesso(${p.id})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-icon btn-xs" title="Excluir" onclick="deletarProcesso(${p.id})" style="color:var(--red)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPaginator(data) {
+  document.getElementById('pagInfo').textContent = `${data.total} processos · Página ${data.pagina} de ${data.total_paginas}`;
+  const tp = data.total_paginas;
+  let h = `<button class="pag-btn" onclick="mudaPag(${G.page-1})" ${G.page<=1?'disabled':''}>‹</button>`;
+  for (let p = Math.max(1,G.page-2); p <= Math.min(tp, G.page+2); p++) {
+    h += `<button class="pag-btn ${p===G.page?'active':''}" onclick="mudaPag(${p})">${p}</button>`;
+  }
+  h += `<button class="pag-btn" onclick="mudaPag(${G.page+1})" ${G.page>=tp?'disabled':''}>›</button>`;
+  document.getElementById('pagBtns').innerHTML = h;
+}
+
+function mudaPag(p) { G.page = p; loadProcs(); }
+
+function filtroVencidos() { G.vencidosFiltro = !G.vencidosFiltro; G.page=1; loadProcs(); toast(G.vencidosFiltro?'Mostrando apenas vencidos':'Filtro vencidos removido','warn'); }
+function limparFiltros() {
+  ['srchInput','fComp','fAdv','fStatus','fSemana','fPrior'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  G.vencidosFiltro=false; G.page=1; G.sort='id'; loadProcs();
+}
+function filtrarPorAdv(id) { ir('processos'); document.getElementById('fAdv').value=id; loadProcs(); }
+
+// ══════════════════════════════════════════════
+//  VER / EDITAR / CRIAR PROCESSO
+// ══════════════════════════════════════════════
+async function verProcesso(id) {
+  const r = await fetch(`/api/processos/${id}`);
+  const p = await r.json();
+  document.getElementById('mDetTitulo').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> ${p.numero}`;
+  const pr = p.data_prazo||'—';
+  const tags = (p.tags||[]).map(t=>`<span class="chip ${t}">${t}</span>`).join('');
+  document.getElementById('mDetBody').innerHTML = `
+    <div class="detail-grid" style="margin-bottom:14px">
+      <div class="detail-item"><div class="detail-label">Nº Processo</div><div class="detail-val" style="font-family:'IBM Plex Mono',monospace;font-size:.79rem">${p.numero}</div></div>
+      <div class="detail-item"><div class="detail-label">Tipo de Ação</div><div class="detail-val">${p.tipo}</div></div>
+      <div class="detail-item"><div class="detail-label">Parte Autora</div><div class="detail-val">${p.parte_autora||'—'}</div></div>
+      <div class="detail-item"><div class="detail-label">Parte Ré</div><div class="detail-val">${p.parte_reu||'—'}</div></div>
+      <div class="detail-item"><div class="detail-label">Vara</div><div class="detail-val">${p.vara}</div></div>
+      <div class="detail-item"><div class="detail-label">Advogado</div><div class="detail-val">${G.advs[p.advogado_id]?.nome||'—'}</div></div>
+      <div class="detail-item"><div class="detail-label">Complexidade / Pontos</div><div class="detail-val">${badgeComp(p.complexidade)} <span class="pts-ball pts-${p.pontos}" style="margin-left:4px">${p.pontos}</span></div></div>
+      <div class="detail-item"><div class="detail-label">Status</div><div class="detail-val">${badgeStatus(p.status)}</div></div>
+      <div class="detail-item"><div class="detail-label">Prioridade</div><div class="detail-val">${badgePrior(p.prioridade||'Normal')}</div></div>
+      <div class="detail-item"><div class="detail-label">Semana</div><div class="detail-val">${p.semana_programada}</div></div>
+      <div class="detail-item"><div class="detail-label">Data Criação</div><div class="detail-val">${(p.data_criacao||'').split('-').reverse().join('/')}</div></div>
+      <div class="detail-item"><div class="detail-label">Prazo</div><div class="detail-val" style="${prazoStyle(p.data_prazo)}">${pr.split('-').reverse().join('/')}</div></div>
+      <div class="detail-item"><div class="detail-label">Valor da Causa</div><div class="detail-val">${(p.valor_causa||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div></div>
+      <div class="detail-item"><div class="detail-label">Diligências</div><div class="detail-val">${p.diligencias_realizadas}/${p.diligencias_total} realizadas</div></div>
+    </div>
+    ${tags ? `<div style="margin-bottom:10px"><div class="detail-label" style="margin-bottom:5px">Tags</div>${tags}</div>` : ''}
+    ${p.observacoes ? `<div class="detail-item" style="grid-column:1/-1"><div class="detail-label">Observações</div><div class="detail-val" style="white-space:pre-wrap">${p.observacoes}</div></div>` : ''}
+  `;
+  document.getElementById('mDetFoot').innerHTML = `
+    <button class="btn btn-ghost" onclick="fechar('mDetalhe')">Fechar</button>
+    <button class="btn btn-ink" onclick="fechar('mDetalhe');editarProcesso(${p.id})">✏️ Editar</button>
+  `;
+  abrir('mDetalhe');
+}
+
+function abrirNovoProcesso() {
+  G.editId = null;
+  document.getElementById('mProcTitulo').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Novo Processo';
+  document.getElementById('mProcBody').innerHTML = formProcesso({});
+  document.getElementById('mProcFoot').innerHTML = `<button class="btn btn-ghost" onclick="fechar('mProcesso')">Cancelar</button><button class="btn btn-green" onclick="salvarProcesso()">✔ Criar Processo</button>`;
+  abrir('mProcesso');
+}
+
+async function editarProcesso(id) {
+  const r = await fetch(`/api/processos/${id}`);
+  const p = await r.json();
+  G.editId = id;
+  document.getElementById('mProcTitulo').innerHTML = `✏️ Editar Processo`;
+  document.getElementById('mProcBody').innerHTML = formProcesso(p);
+  document.getElementById('mProcFoot').innerHTML = `<button class="btn btn-ghost" onclick="fechar('mProcesso')">Cancelar</button><button class="btn btn-ink" onclick="salvarProcesso()">💾 Salvar Alterações</button>`;
+  abrir('mProcesso');
+}
+
+function formProcesso(p) {
+  const advOpts = Object.values(G.advs).map(a =>
+    `<option value="${a.id}" ${p.advogado_id===a.id?'selected':''}>${a.nome}</option>`).join('');
+  return `
+  <div class="frow">
+    <div class="fg"><label class="fl">Nº do Processo</label><input class="fi" id="fNum" value="${p.numero||''}" placeholder="10001-01.2024.8.04.0001"></div>
+    <div class="fg"><label class="fl">Tipo de Ação</label>
+      <select class="fse" id="fTipo">
+        ${['Cobrança','Divórcio','Trabalhista','Criminal','Inventário','Pensão Alimentícia','Revisional','Reintegração de Posse','Usucapião','Indenização','Execução Fiscal','Habeas Corpus','Mandado de Segurança','Ação Popular','Tutela Antecipada'].map(t=>`<option ${p.tipo===t?'selected':''}>${t}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Parte Autora</label><input class="fi" id="fAutora" value="${p.parte_autora||''}"></div>
+    <div class="fg"><label class="fl">Parte Ré</label><input class="fi" id="fReu" value="${p.parte_reu||''}"></div>
+  </div>
+  <div class="frow3">
+    <div class="fg"><label class="fl">Complexidade</label>
+      <select class="fse" id="fComp2">
+        <option value="baixa" ${p.complexidade==='baixa'?'selected':''}>Baixa (1pt)</option>
+        <option value="media" ${p.complexidade==='media'?'selected':''}>Média (2pts)</option>
+        <option value="alta" ${p.complexidade==='alta'?'selected':''}>Alta (3pts)</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Advogado</label><select class="fse" id="fAdvId">${advOpts}</select></div>
+    <div class="fg"><label class="fl">Vara</label>
+      <select class="fse" id="fVara">
+        ${['1ª Vara Cível','2ª Vara Cível','3ª Vara Cível','Vara Trabalhista','Vara Criminal','Vara de Família e Sucessões','Juizado Especial Cível','Vara da Fazenda Pública'].map(v=>`<option ${p.vara===v?'selected':''}>${v}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Status</label>
+      <select class="fse" id="fStatus2">
+        ${['Aguardando','Em Andamento','Diligência Pendente','Concluso','Suspenso','Concluído','Arquivado'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Prioridade</label>
+      <select class="fse" id="fPrior2">
+        ${['Normal','Alta','Urgente'].map(s=>`<option ${p.prioridade===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Semana Programada</label>
+      <select class="fse" id="fSemana2">
+        ${['1ª Semana','2ª Semana','3ª Semana','4ª Semana'].map(s=>`<option ${p.semana_programada===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Prazo</label><input class="fi" id="fPrazo" type="date" value="${p.data_prazo||''}"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Valor da Causa (R$)</label><input class="fi" id="fValor" type="number" step="0.01" value="${p.valor_causa||0}"></div>
+    <div class="fg"><label class="fl">Diligências Realizadas</label><input class="fi" id="fDilig" type="number" min="0" value="${p.diligencias_realizadas||0}"></div>
+  </div>
+  <div class="fg"><label class="fl">Observações</label><textarea class="fta" id="fObs">${p.observacoes||''}</textarea></div>
+  `;
+}
+
+function colDados() {
+  return {
+    numero: document.getElementById('fNum')?.value,
+    tipo: document.getElementById('fTipo')?.value,
+    parte_autora: document.getElementById('fAutora')?.value,
+    parte_reu: document.getElementById('fReu')?.value,
+    complexidade: document.getElementById('fComp2')?.value,
+    advogado_id: parseInt(document.getElementById('fAdvId')?.value),
+    vara: document.getElementById('fVara')?.value,
+    status: document.getElementById('fStatus2')?.value,
+    prioridade: document.getElementById('fPrior2')?.value,
+    semana_programada: document.getElementById('fSemana2')?.value,
+    data_prazo: document.getElementById('fPrazo')?.value,
+    valor_causa: parseFloat(document.getElementById('fValor')?.value||0),
+    diligencias_realizadas: parseInt(document.getElementById('fDilig')?.value||0),
+    observacoes: document.getElementById('fObs')?.value
+  };
+}
+
+async function salvarProcesso() {
+  const dados = colDados();
+  let r;
+  if (G.editId) {
+    r = await fetch(`/api/processos/${G.editId}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(dados) });
+  } else {
+    r = await fetch('/api/processos', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(dados) });
+  }
+  const data = await r.json();
+  if (data.ok || data.processo) {
+    fechar('mProcesso');
+    toast(G.editId ? 'Processo atualizado!' : 'Processo criado!', 'ok');
+    loadProcs();
+    loadDash();
+  } else { toast('Erro: ' + (data.erro||'desconhecido'), 'err'); }
+}
+
+async function deletarProcesso(id) {
+  if (!confirm('Excluir este processo permanentemente?')) return;
+  await fetch(`/api/processos/${id}`, { method:'DELETE' });
+  toast('Processo excluído', 'warn');
+  loadProcs();
+  loadDash();
+}
+
+// ══════════════════════════════════════════════
+//  ADVOGADOS DETALHES
+// ══════════════════════════════════════════════
+function renderAdvDetalhes() {
+  document.getElementById('advDetalheGrid').innerHTML = document.getElementById('advGrid')?.innerHTML || '';
+}
+
+// ══════════════════════════════════════════════
+//  AGENDA
+// ══════════════════════════════════════════════
+function renderAgenda() {
+  if (!G.dash) return;
+  const agenda = G.dash.agenda;
+  const advs = G.dash.advogados;
+  const advMap = {};
+  advs.forEach(a => advMap[a.id] = a.nome.replace('Dr. ','').replace('Dra. ',''));
+  const ordemSem = ['1ª Semana','2ª Semana','3ª Semana','4ª Semana'];
+
+  document.getElementById('agendaGrid').innerHTML = ordemSem.map(sem => {
+    const dados = agenda[sem] || {};
+    const tot = Object.values(dados).reduce((a,b)=>a+b,0);
+    const rows = Object.entries(dados).map(([aid,cnt]) =>
+      `<div class="sem-row"><span class="sem-row-name">${advMap[aid]||'Adv '+aid}</span><span class="sem-row-cnt">${cnt}</span></div>`
+    ).join('');
+
+    // Aproximação de complexidade por semana
+    const alta = sem === '1ª Semana' ? '350' : sem === '2ª Semana' ? '350' : sem === '3ª Semana' ? '350' : '350';
+    const media = sem !== '4ª Semana' ? '150' : '—';
+    const baixa = sem === '1ª Semana' ? '500' : '—';
+
+    return `<div class="sem-card">
+      <div class="sem-head">
+        <span>${sem}</span>
+        <span class="sem-head-total">${tot} proc.</span>
+      </div>
+      <div class="sem-body">
+        ${rows}
+        <div class="sem-comp">
+          <div class="sem-comp-item a"><span class="sem-comp-val">${alta}</span>Alta</div>
+          <div class="sem-comp-item m"><span class="sem-comp-val">${media}</span>Média</div>
+          <div class="sem-comp-item b"><span class="sem-comp-val">${baixa}</span>Baixa</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  PONTUAÇÃO
+// ══════════════════════════════════════════════
+function renderPontuacao() {
+  if (!G.dash) return;
+  const advs = [...G.dash.advogados].sort((a,b) => b.pontuacao - a.pontuacao);
+  const maxPts = advs[0]?.pontuacao || 1;
+  const rankColors = ['rank-1','rank-2','rank-3'];
+
+  document.getElementById('rankingCard').innerHTML = advs.map((a,i) => `
+    <div class="rank-item">
+      <div class="rank-num ${rankColors[i]||''}">${i+1}</div>
+      <div class="rank-info">
+        <div class="rank-name">${a.nome}</div>
+        <div class="rank-sub">${a.total_processos} processos · ${a.produtividade_pct}% produtividade</div>
+      </div>
+      <div class="rank-bar-wrap">
+        <div class="rank-bar"><div class="rank-bar-fill" style="width:${(a.pontuacao/maxPts*100).toFixed(0)}%"></div></div>
+      </div>
+      <div class="rank-pts">${a.pontuacao}<span style="font-size:.65rem;color:var(--slate);font-family:'IBM Plex Sans',sans-serif"> pts</span></div>
+    </div>`).join('');
+
+  const r = G.dash.resumo;
+  const totPts = r.pontos_total;
+  document.getElementById('totaisCard').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--fog);border-radius:8px">
+        <span style="font-size:.8rem;color:var(--text2)">Total de pontos</span>
+        <span style="font-size:1.4rem;font-weight:700;color:var(--ink);font-family:'Playfair Display',serif">${totPts.toLocaleString('pt-BR')}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;padding:6px 10px;background:#fee2e2;border-radius:6px">
+          <span style="color:#b91c1c;font-weight:600">🔴 Alta (${r.por_complexidade.alta||0} proc. × 3pts)</span>
+          <span style="font-weight:700;color:#b91c1c">${(r.por_complexidade.alta||0)*3} pts</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;padding:6px 10px;background:#fef9c3;border-radius:6px">
+          <span style="color:#92400e;font-weight:600">🟡 Média (${r.por_complexidade.media||0} proc. × 2pts)</span>
+          <span style="font-weight:700;color:#92400e">${(r.por_complexidade.media||0)*2} pts</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;padding:6px 10px;background:#dcfce7;border-radius:6px">
+          <span style="color:#065f46;font-weight:600">🟢 Baixa (${r.por_complexidade.baixa||0} proc. × 1pt)</span>
+          <span style="font-weight:700;color:#065f46">${(r.por_complexidade.baixa||0)*1} pts</span>
+        </div>
+      </div>
+    </div>`;
+
+  // Carga por semana
+  const agenda = G.dash.agenda;
+  const advMap = {};
+  G.dash.advogados.forEach(a => advMap[a.id] = a.nome.replace('Dr. ','').replace('Dra. ','').split(' ')[0]);
+  const semanas = ['1ª Semana','2ª Semana','3ª Semana','4ª Semana'];
+  document.getElementById('cargaSemana').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+      ${semanas.map(s => {
+        const dados = agenda[s]||{};
+        const tot = Object.values(dados).reduce((a,b)=>a+b,0);
+        return `<div style="background:var(--fog);border-radius:8px;padding:12px">
+          <div style="font-weight:700;font-size:.82rem;color:var(--ink);margin-bottom:8px">${s}</div>
+          <div style="font-size:1.3rem;font-weight:700;color:var(--ink3);font-family:'Playfair Display',serif">${tot}</div>
+          <div style="font-size:.7rem;color:var(--slate);margin-bottom:8px">atendimentos/semana</div>
+          ${Object.entries(dados).map(([aid,cnt])=>`
+            <div style="display:flex;justify-content:space-between;font-size:.72rem;padding:3px 0;border-top:1px solid var(--border)">
+              <span style="color:var(--text2)">${advMap[aid]||'Adv '+aid}</span>
+              <span style="font-weight:600">${cnt}</span>
+            </div>`).join('')}
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  ALERTAS
+// ══════════════════════════════════════════════
+async function loadAlertas() {
+  const r = await fetch('/api/alertas');
+  const data = await r.json();
+  const el = document.getElementById('alertasLista');
+  if (!data.length) { el.innerHTML='<div class="empty">✅ Sem alertas registrados</div>'; return; }
+  el.innerHTML = data.map(a => `
+    <div class="alerta ${a.tipo}" style="${a.lido?'opacity:.45':''}" id="alerta-${a.id}">
+      <div class="alerta-dot"></div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between">
+          <div class="alerta-num">${a.numero}</div>
+          <div style="font-size:.68rem;color:var(--slate)">${a.data}</div>
+        </div>
+        <div class="alerta-msg">${a.msg}</div>
+      </div>
+      ${!a.lido ? `<button class="btn btn-ghost btn-xs" onclick="marcarLido(${a.id},document.getElementById('alerta-${a.id}'))">✓</button>` : '<span style="font-size:.65rem;color:var(--slate)">Lido</span>'}
+    </div>`).join('');
+}
+
+async function marcarLido(id, el) {
+  await fetch(`/api/alertas/${id}/lido`, {method:'POST'});
+  if (el) el.style.opacity = '.4';
+  loadDash();
+}
+
+async function marcarTodosLidos() {
+  const r = await fetch('/api/alertas');
+  const data = await r.json();
+  for (const a of data.filter(x=>!x.lido)) {
+    await fetch(`/api/alertas/${a.id}/lido`, {method:'POST'});
+  }
+  toast('Todos alertas marcados como lidos', 'ok');
+  loadAlertas(); loadDash();
+}
+
+// ══════════════════════════════════════════════
+//  HISTÓRICO
+// ══════════════════════════════════════════════
+async function loadHistorico() {
+  const r = await fetch('/api/historico');
+  const data = await r.json();
+  document.getElementById('histTbody').innerHTML = data.map((h,i) => `
+    <tr>
+      <td style="color:var(--slate2);font-size:.72rem">${i+1}</td>
+      <td><span class="badge badge-andamento">${h.acao}</span></td>
+      <td style="font-size:.8rem;color:var(--text2)">${h.detalhe}</td>
+      <td style="font-size:.74rem;font-family:'IBM Plex Mono',monospace;color:var(--slate)">${h.data}</td>
+    </tr>`).join('') || '<tr><td colspan="4" class="empty">Sem histórico</td></tr>';
+}
+
+// ══════════════════════════════════════════════
+//  PDF / IMPRESSÃO
+// ══════════════════════════════════════════════
+function abrirImpressao() { abrir('mImpressao'); }
+
+async function gerarPDF() {
+  const tipo = document.querySelector('input[name="pTipo"]:checked')?.value;
+  const adv = document.getElementById('pAdv')?.value;
+  const comp = document.getElementById('pComp')?.value;
+  const sem = document.getElementById('pSemana')?.value;
+  const stat = document.getElementById('pStatus')?.value;
+
+  if (tipo === 'advogado' && !adv) { toast('Selecione um advogado para o relatório individual', 'warn'); return; }
+
+  toast('Gerando PDF…', 'ok');
+
+  let url, opts;
+  if (tipo === 'advogado') {
+    url = `/api/pdf/advogado/${adv}`;
+    opts = { method:'GET' };
+  } else {
+    url = `/api/pdf/${tipo === 'scanner' ? 'scanner' : 'impressao'}`;
+    opts = { method:'POST', headers:{'Content-Type':'application/json'},
+             body: JSON.stringify({advogado_id:adv||null,complexidade:comp||null,semana:sem||null,status:stat||null}) };
+  }
+
+  try {
+    const r = await fetch(url, opts);
+    if (!r.ok) throw new Error('Erro na geração');
+    const blob = await r.blob();
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `lexflow_${tipo}_${Date.now()}.pdf`;
+    link.click();
+    fechar('mImpressao');
+    toast('PDF gerado e baixado com sucesso!', 'ok');
+  } catch(e) { toast('Erro ao gerar PDF: ' + e.message, 'err'); }
+}
+
+async function pdfAdvogado(id) {
+  toast('Gerando relatório…', 'ok');
+  const r = await fetch(`/api/pdf/advogado/${id}`);
+  if (!r.ok) { toast('Erro ao gerar PDF', 'err'); return; }
+  const blob = await r.blob();
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `relatorio_adv_${id}_${Date.now()}.pdf`;
+  link.click();
+  toast('Relatório gerado!', 'ok');
+}
+
+// ══════════════════════════════════════════════
+//  REDISTRIBUIR
+// ══════════════════════════════════════════════
+function abrirRedistribuir() { abrir('mRedist'); }
+
+async function executarRedist() {
+  const modo = document.querySelector('input[name="rModo"]:checked')?.value;
+  const r = await fetch('/api/redistribuir', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({modo}) });
+  const data = await r.json();
+  if (data.ok) {
+    fechar('mRedist');
+    toast('Redistribuição concluída! ' + data.detalhe, 'ok');
+    loadDash();
+    if (document.getElementById('page-processos').classList.contains('active')) loadProcs();
+  }
+}
+
+// ══════════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════════
+async function confirmarReset() {
+  if (!confirm('⚠️ Isso apagará todos os dados e gerará 1.000 novos processos de demonstração. Confirmar?')) return;
+  await fetch('/api/reset', {method:'POST'});
+  toast('Dados resetados com sucesso!', 'warn');
+  setTimeout(()=>location.reload(), 800);
+}
+
+// ══════════════════════════════════════════════
+//  UTILITÁRIOS
+// ══════════════════════════════════════════════
+function abrir(id) { document.getElementById(id).classList.add('open'); }
+function fechar(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(ov => ov.classList.remove('open'));
+});
+
+function toast(msg, tipo='') {
+  const zone = document.getElementById('toastZone');
+  const el = document.createElement('div');
+  el.className = `toast ${tipo}`;
+  const icons = {ok:'✅', err:'❌', warn:'⚠️'};
+  el.innerHTML = `<span class="toast-icon">${icons[tipo]||'ℹ️'}</span>${msg}`;
+  zone.appendChild(el);
+  setTimeout(() => { el.style.transition='opacity .4s'; el.style.opacity='0'; setTimeout(()=>el.remove(),400); }, 3200);
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+(async () => {
+  await loadDash();
+})();
+</script>
+</body>
+</html>
